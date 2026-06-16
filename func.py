@@ -168,6 +168,19 @@ def connect_broken_rails(G, radius_meters=50):
     return G
 
 
+def _compute_path_length(G: nx.MultiDiGraph, path, weight_attr='length'):
+    """Hàm bổ sung: Tính toán tổng quãng đường thực tế dựa trên thuộc tính length"""
+    total_distance = 0.0
+    for i in range(len(path) - 1):
+        u = path[i]
+        v = path[i + 1]
+        edge_data = G.get_edge_data(u, v)
+        if edge_data:
+            min_weight = min([float(data.get(weight_attr, 1.0)) for data in edge_data.values()])
+            total_distance += min_weight
+    return total_distance
+
+
 # ── 2. DANH SÁCH THỰC TẾ ĐỘC LẬP CỦA 8 THUẬT TOÁN ─────────────────
 
 # 1. DIJKSTRA
@@ -476,7 +489,9 @@ def bfs(G: nx.MultiDiGraph, start_nodes, end_nodes, avoid_zones=None):
     while curr is not None:
         path.insert(0, curr)
         curr = previous_nodes.get(curr)
-    return path, len(path) - 1
+    
+    total_distance = _compute_path_length(G, path, weight_attr='length')
+    return path, total_distance
 
 
 # 8. DEPTH-FIRST SEARCH (DFS)
@@ -514,4 +529,6 @@ def dfs(G: nx.MultiDiGraph, start_nodes, end_nodes, avoid_zones=None):
     while curr is not None:
         path.insert(0, curr)
         curr = previous_nodes.get(curr)
-    return path, len(path) - 1
+        
+    total_distance = _compute_path_length(G, path, weight_attr='length')
+    return path, total_distance
